@@ -1,0 +1,84 @@
+-- =========================
+-- Selecciono mi base de datos
+-- =========================
+USE andresitoinventorydb;
+
+-- Desactivo temporalmente las llaves foráneas para poder borrar tablas con relaciones
+SET FOREIGN_KEY_CHECKS = 0;
+
+-- =========================
+-- Borrado y Creación de mis Tablas
+-- =========================
+DROP TABLE IF EXISTS ventas;
+DROP TABLE IF EXISTS usuarios;
+DROP TABLE IF EXISTS productos;
+DROP TABLE IF EXISTS clientes;
+DROP TABLE IF EXISTS sucursales;
+
+SET FOREIGN_KEY_CHECKS = 1;
+
+-- Tabla de usuarios
+CREATE TABLE usuarios (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    password VARCHAR(100) NOT NULL
+);
+
+INSERT INTO usuarios (username, password)
+VALUES ('admin', SHA2('1234', 256));
+
+-- Tabla de productos
+CREATE TABLE productos (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    categoria VARCHAR(50) NOT NULL,
+    precio DECIMAL(10,2) NOT NULL,
+    stock INT NOT NULL,
+    fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+INSERT INTO productos (nombre, categoria, precio, stock) VALUES
+('Mouse Gamer', 'Perifericos', 55000, 10),
+('Teclado Mecánico', 'Perifericos', 120000, 5),
+('Monitor 24 pulgadas', 'Pantallas', 650000, 3);
+
+-- Tabla de clientes
+CREATE TABLE clientes (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    telefono VARCHAR(20),
+    email VARCHAR(100)
+);
+
+INSERT INTO clientes (nombre, telefono, email) VALUES
+('Fernanda Gomez', '3118120245', 'fergomez66@gmail.com'),
+('Fofi Ojeda', '3122087362', 'fofiii69@gmail.com');
+
+-- Tabla de sucursales
+CREATE TABLE sucursales (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    direccion VARCHAR(150),
+    ciudad VARCHAR(50),
+    telefono VARCHAR(20)
+);
+
+INSERT INTO sucursales (nombre, direccion, ciudad, telefono) VALUES
+('Sucursal Centro', 'Calle 123 #45-67', 'Bogotá', '3101234567'),
+('Sucursal Norte', 'Avenida 10 #12-34', 'Bogotá', '3117654321');
+
+-- Tabla de ventas 
+CREATE TABLE ventas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    id_producto INT NOT NULL,
+    id_cliente INT NOT NULL,
+    cantidad INT NOT NULL,
+    total DECIMAL(10,2) NOT NULL,
+    fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_producto FOREIGN KEY (id_producto) REFERENCES productos(id),
+    CONSTRAINT fk_cliente FOREIGN KEY (id_cliente) REFERENCES clientes(id)
+);
+
+-- Ejemplo de inserción de venta
+INSERT INTO ventas (id_producto, id_cliente, cantidad, total) VALUES
+(1, 1, 2, 110000);
